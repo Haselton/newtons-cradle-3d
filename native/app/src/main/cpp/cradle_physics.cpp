@@ -57,6 +57,11 @@ void destroyWorld() {
 
 void setBallPosition(int i, float angle) {
     float matrix[16]; identity(matrix);
+    // Rotate the body along with its center. The hinge's local anchor then
+    // stays at the rail when a ball is held or released at a nonzero angle.
+    matrix[0] = matrix[5] = std::cos(angle);
+    matrix[1] = std::sin(angle);
+    matrix[4] = -matrix[1];
     matrix[12] = baseX(i) + kLength * std::sin(angle);
     matrix[13] = kPivotY - kLength * std::cos(angle);
     NewtonBodySetMatrixNoSleep(gBalls[i], matrix);
@@ -156,6 +161,8 @@ Java_com_haseltonmediagroup_newtonscradle3d_NewtonPhysics_nativeRelease(
         -dy * angularVelocity, dx * angularVelocity, 0.0f, 0.0f
     };
     NewtonBodySetVelocity(gBalls[index], velocity);
+    const dFloat omega[4] = {0.0f, 0.0f, angularVelocity, 0.0f};
+    NewtonBodySetOmega(gBalls[index], omega);
 }
 
 extern "C" JNIEXPORT void JNICALL

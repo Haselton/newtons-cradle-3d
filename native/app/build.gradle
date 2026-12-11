@@ -11,8 +11,9 @@ android {
         applicationId 'com.haseltonmediagroup.newtonscradle3d'
         minSdk 26
         targetSdk 36
-        versionCode 14
-        versionName '1.12.1'
+        versionCode 15
+        testInstrumentationRunner 'com.haseltonmediagroup.newtonscradle3d.TransferTest'
+        versionName '1.13.0'
         ndk { abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64' }
         externalNativeBuild {
             cmake {

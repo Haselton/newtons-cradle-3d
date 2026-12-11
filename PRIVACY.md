@@ -6,11 +6,11 @@ Newton's Cradle 3D is provided by Haselton Media Group LLC. This policy explains
 
 ## Accounts and app data
 
-Newton's Cradle 3D does not require an account or login. The app's cradle simulation, touch input, sound, and haptic feedback are processed on your device. The app does not send simulation activity to Haselton Media Group LLC. Google's User Messaging Platform (UMP) SDK may store consent preferences locally.
+Newton's Cradle 3D does not require an account or login. The app's cradle simulation, touch input, sound, and haptic feedback are processed on your device. Sound, vibration and camera preferences are stored on your device. The app does not send simulation activity to Haselton Media Group LLC. Google's User Messaging Platform (UMP) SDK may store consent preferences locally.
 
 ## Advertising and Google services
 
-The app displays banner and interstitial advertising using Google AdMob and the Google Mobile Ads SDK. Google may collect or process information such as your IP address and approximate location inferred from it; advertising ID, app set ID, and other applicable device identifiers; app and advertising interactions such as app launches, ad views, and taps; and diagnostic or performance information.
+The app displays banner advertising using Google AdMob and the Google Mobile Ads SDK. Google may collect or process information such as your IP address and approximate location inferred from it; advertising ID, app set ID, and other applicable device identifiers; app and advertising interactions such as app launches, ad views, and taps; and diagnostic or performance information.
 
 Google uses advertising-related information to deliver and measure ads, provide analytics, detect fraud and invalid traffic, and maintain security. Ad personalization and identifier use depend on applicable law, your device and account settings, your choices, and Google's service configuration. Advertising data may be processed by Google and its advertising partners outside your country. Ad requests can involve data processing even when ads are not personalized.
 
