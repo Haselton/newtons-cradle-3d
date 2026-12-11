@@ -264,16 +264,21 @@ public class NewtonsCradleGame extends ApplicationAdapter implements InputProces
     }
 
     private void frameCamera() {
-        float extent = 3.28f;
-        for (int i = 0; i < N; i++)
-            extent = Math.max(extent, Math.abs(physicsState[i * 3]) + R + .18f);
+        float left = -3.10f, right = 3.10f;
+        for (int i = 0; i < N; i++) {
+            left = Math.min(left, physicsState[i * 3] - R - .16f);
+            right = Math.max(right, physicsState[i * 3] + R + .16f);
+        }
+        // Keep the scale steady on each swing. Only the close view follows a
+        // ball by a small amount as it approaches the edge of the glass.
+        float halfWidth = Math.max(closeUp ? 4.0f : 5.30f, (right - left) * .5f + .03f);
+        float center = MathUtils.clamp(0f, right - halfWidth, left + halfWidth);
         float aspect = camera.viewportWidth / Math.max(1f, camera.viewportHeight);
         float distance = Math.max(closeUp ? 10f : 14f,
-                (extent + (closeUp ? .12f : .9f)) /
-                (aspect * MathUtils.tanDeg(camera.fieldOfView * .5f)) + .65f);
-        camera.position.set(distance * .071f, 1.28f + distance * .031f, distance);
+                halfWidth / (aspect * MathUtils.tanDeg(camera.fieldOfView * .5f)) + .65f);
+        camera.position.set(center + distance * .071f, 1.28f + distance * .031f, distance);
         camera.up.set(Vector3.Y);
-        camera.lookAt(0f, 1.28f, -.20f);
+        camera.lookAt(center, 1.28f, -.20f);
         camera.update();
     }
 

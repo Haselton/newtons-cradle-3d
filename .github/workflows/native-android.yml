@@ -71,7 +71,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NewtonsCradle3D-1.12.1-QA
+          name: NewtonsCradle3D-1.13.0-QA
           path: |
             qa/
             native/app/build/release-sha256.txt
@@ -79,7 +79,7 @@ jobs:
       - name: Upload verified production package
         uses: actions/upload-artifact@v4
         with:
-          name: NewtonsCradle3D-1.12.1-build-14
+          name: NewtonsCradle3D-1.13.0-build-15
           path: |
             native/app/build/outputs/apk/release/app-release.apk
             native/app/build/outputs/bundle/release/app-release.aab

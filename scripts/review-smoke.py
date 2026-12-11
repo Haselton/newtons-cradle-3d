@@ -29,6 +29,7 @@ def tap(text):
 def screenshot(name):
     (qa / name).write_bytes(adb("exec-out", "screencap", "-p"))
 
+adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
 adb("install", "-r", "Newtons-Cradle-3D-1.13.0-Review.apk")
 adb("install", "-r", "native/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk")
 transfer = adb("shell", "am", "instrument", "-w", pkg+".test/com.haseltonmediagroup.newtonscradle3d.TransferTest").decode()

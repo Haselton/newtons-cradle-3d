@@ -2,9 +2,11 @@ package com.haseltonmediagroup.newtonscradle3d;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,7 +16,6 @@ import android.os.Vibrator;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
-import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -67,13 +68,10 @@ public class MainActivity extends AndroidApplication implements NewtonsCradleGam
         root.addView(adSlot, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             bottomInset = insets.getStableInsetBottom();
-            topInset = insets.getDisplayCutout() == null ? 0 : insets.getDisplayCutout().getSafeInsetTop();
+            topInset = android.os.Build.VERSION.SDK_INT >= 28 && insets.getDisplayCutout() != null
+                    ? insets.getDisplayCutout().getSafeInsetTop() : 0;
             layoutControls();
             return insets;
-        });
-        // DisplayCutout was introduced in Android 9.
-        if (android.os.Build.VERSION.SDK_INT < 28) root.setOnApplyWindowInsetsListener((v, insets) -> {
-            bottomInset = insets.getStableInsetBottom(); layoutControls(); return insets;
         });
         root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
             if ((r-l) != (or-ol)) { layoutControls(); if (sdkReady) loadBanner(); }
@@ -142,7 +140,10 @@ public class MainActivity extends AndroidApplication implements NewtonsCradleGam
         });
         add(second, sound); add(second, vibration);
         privacy = button("Privacy choices", false, () ->
-                UserMessagingPlatform.showPrivacyOptionsForm(this, error -> syncConsent()));
+                UserMessagingPlatform.showPrivacyOptionsForm(this, error -> {
+                    if (error == null) discardBanner();
+                    syncConsent();
+                }));
         settings.addView(privacy, new LinearLayout.LayoutParams(-1, dp(48)));
         privacy.setVisibility(View.GONE);
         refresh();
@@ -310,8 +311,8 @@ public class MainActivity extends AndroidApplication implements NewtonsCradleGam
         b.setMinWidth(0); b.setMinimumWidth(0); b.setMinHeight(dp(48)); b.setMinimumHeight(dp(48));
         b.setPadding(dp(2), 0, dp(2), 0);
         b.setTextColor(brass ? INK : IVORY);
-        b.setBackground(surface(brass ? 0xffebc897 : 0xff433930, brass ? 0xffbb925b : 0xff302923,
-                brass ? 0xfff8dbb0 : 0xff655342));
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x44ffffff), surface(brass ? 0xffebc897 : 0xff433930, brass ? 0xffbb925b : 0xff302923,
+                brass ? 0xfff8dbb0 : 0xff655342), null));
         b.setOnClickListener(v -> action.run());
         return b;
     }
