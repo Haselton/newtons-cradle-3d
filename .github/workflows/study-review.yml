@@ -17,6 +17,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+          cache-read-only: false
       - name: Fetch pinned Newton engine
         run: |
           git init native/app/src/main/cpp/newton-dynamics
@@ -24,7 +25,17 @@ jobs:
           git -C native/app/src/main/cpp/newton-dynamics checkout --detach FETCH_HEAD
       - name: Build review and instrumentation APKs
         working-directory: native
-        run: gradle :app:assembleDebug :app:assembleDebugAndroidTest
+        run: |
+          cat > "$RUNNER_TEMP/review-mirror.gradle" <<'GRADLE'
+          settingsEvaluated { settings ->
+              [settings.pluginManagement.repositories, settings.dependencyResolutionManagement.repositories].each { repos ->
+                  repos.withType(MavenArtifactRepository).matching { it.url.host == 'repo.maven.apache.org' }.each {
+                      it.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                  }
+              }
+          }
+          GRADLE
+          gradle -I "$RUNNER_TEMP/review-mirror.gradle" --max-workers=3 :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Verify packaged assets, native code and signature
         run: |
           mkdir -p qa

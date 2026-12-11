@@ -12,15 +12,23 @@ pkg = "com.haseltonmediagroup.newtonscradle3d.debug"
 def adb(*args):
     return subprocess.check_output(["adb", *args], timeout=45)
 
+def press(node):
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+    adb("shell", "input", "tap", str((x1+x2)//2), str((y1+y2)//2))
+
 def tap(text):
     for _ in range(5):
         adb("shell", "uiautomator", "dump", "/sdcard/cradle-ui.xml")
         xml = ET.fromstring(adb("shell", "cat", "/sdcard/cradle-ui.xml").decode().strip())
         for node in xml.iter("node"):
             if node.get("text") == text:
-                x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
-                adb("shell", "input", "tap", str((x1+x2)//2), str((y1+y2)//2))
+                press(node)
                 return
+        system_tip = next((n for n in xml.iter("node") if n.get("package") == "com.android.systemui"
+                           and n.get("text", "").lower() == "got it"), None)
+        if system_tip is not None:
+            press(system_tip)
+            continue
         if text != "Controls" and any(n.get("text") == "Controls" for n in xml.iter("node")):
             tap("Controls")
         time.sleep(.3)
@@ -55,6 +63,19 @@ try:
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     adb("shell", "am", "start", "-W", "-n", pkg+"/com.haseltonmediagroup.newtonscradle3d.MainActivity")
     assert adb("shell", "pidof", pkg).strip()
+    adb("shell", "am", "force-stop", pkg)
+    adb("shell", "svc", "wifi", "disable")
+    adb("shell", "svc", "data", "disable")
+    adb("shell", "am", "start", "-W", "-n", pkg+"/com.haseltonmediagroup.newtonscradle3d.MainActivity")
+    tap("More")
+    tap("Sound off")
+    tap("Vibration off")
+    tap("View: close")
+    tap("Less")
+    screenshot("offline-study.png")
+    tap("2 balls")
+    time.sleep(.30)
+    screenshot("offline-two-balls.png")
 finally:
     logs = adb("logcat", "-d", "-s", "CradleAds:I", "AndroidRuntime:E", "libc:F").decode()
     (qa/"app-log.txt").write_text(logs)
