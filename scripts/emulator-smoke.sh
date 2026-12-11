@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p qa
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell svc wifi disable
 adb shell svc data disable
 adb install -r native/app/build/outputs/apk/release/app-release.apk
